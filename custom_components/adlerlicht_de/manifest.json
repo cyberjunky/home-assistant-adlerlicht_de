@@ -1,8 +1,10 @@
 {
   "domain": "adlerlicht_de",
   "name": "Adlerlicht",
+  "categories": ["news_social_media", "weather_alerts.public_warnings"],
   "codeowners": ["@cyberjunky"],
   "config_flow": true,
+  "connectivity": ["cloud"],
   "dependencies": [],
   "documentation": "https://github.com/cyberjunky/home-assistant-adlerlicht_de",
   "integration_type": "service",
