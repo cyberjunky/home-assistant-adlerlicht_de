@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-import voluptuous as vol
+import probatio
 from homeassistant.config_entries import (
     ConfigFlow,
     ConfigFlowResult,
@@ -47,19 +47,19 @@ _CATEGORY_OPTIONS = [
 ]
 
 _OPTIONS_SCHEMA_FIELDS = {
-    vol.Optional(CONF_CATEGORIES): SelectSelector(
+    probatio.Optional(CONF_CATEGORIES): SelectSelector(
         SelectSelectorConfig(
             options=_CATEGORY_OPTIONS,
             multiple=True,
             mode=SelectSelectorMode.DROPDOWN,
         )
     ),
-    vol.Optional(CONF_RADIUS): NumberSelector(
+    probatio.Optional(CONF_RADIUS): NumberSelector(
         NumberSelectorConfig(
             min=0, max=250, step=0.5, mode=NumberSelectorMode.BOX, unit_of_measurement="km"
         )
     ),
-    vol.Optional(CONF_MAX_REPORTS): NumberSelector(
+    probatio.Optional(CONF_MAX_REPORTS): NumberSelector(
         NumberSelectorConfig(min=1, max=MAX_REPORTS_LIMIT, step=1, mode=NumberSelectorMode.BOX)
     ),
 }
@@ -97,7 +97,7 @@ class AdlerlichtConfigFlow(ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="user",
-            data_schema=vol.Schema({vol.Required(CONF_QUERY): str}),
+            data_schema=probatio.Schema({probatio.Required(CONF_QUERY): str}),
             errors=errors,
         )
 
@@ -115,9 +115,9 @@ class AdlerlichtConfigFlow(ConfigFlow, domain=DOMAIN):
         ]
         return self.async_show_form(
             step_id="place",
-            data_schema=vol.Schema(
+            data_schema=probatio.Schema(
                 {
-                    vol.Required(CONF_PLACE): SelectSelector(
+                    probatio.Required(CONF_PLACE): SelectSelector(
                         SelectSelectorConfig(options=options, mode=SelectSelectorMode.LIST)
                     )
                 }
@@ -169,7 +169,7 @@ class AdlerlichtOptionsFlow(OptionsFlow):
         return self.async_show_form(
             step_id="init",
             data_schema=self.add_suggested_values_to_schema(
-                vol.Schema(_OPTIONS_SCHEMA_FIELDS),
+                probatio.Schema(_OPTIONS_SCHEMA_FIELDS),
                 {
                     CONF_CATEGORIES: options.get(CONF_CATEGORIES, []),
                     CONF_RADIUS: options.get(CONF_RADIUS, DEFAULT_RADIUS_KM),

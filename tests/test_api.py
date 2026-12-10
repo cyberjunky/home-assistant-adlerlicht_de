@@ -188,7 +188,7 @@ class _Response:
     async def __aenter__(self) -> _Response:
         return self
 
-    async def __aexit__(self, *args: object) -> None:
+    async def __aexit__(self, *_: object) -> None:
         return None
 
     def raise_for_status(self) -> None:
