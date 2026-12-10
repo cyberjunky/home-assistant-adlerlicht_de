@@ -58,34 +58,34 @@ async def test_event_entity_starts_idle(hass: HomeAssistant, loaded_entry: MockC
 async def test_new_report_triggers_event_and_bus(
     hass: HomeAssistant,
     loaded_entry: MockConfigEntry,
-    city_body: dict[str, Any],
-    set_city_page,
+    search_body: dict[str, Any],
+    details: dict[str, dict[str, Any]],
 ) -> None:
     """A report appearing later triggers the entity and fires on the bus."""
     events = []
     hass.bus.async_listen(EVENT_NEW_REPORT, events.append)
 
-    city_body["map"]["points"].append(
-        {"id": "new1", "lat": 50.885, "lon": 12.085, "cat": "burglary"}
-    )
-    city_body["feed"]["neu"].insert(
+    search_body["reports"].insert(
         0,
         {
             "id": "new1",
-            "title": "Neuer Einbruch in der Innenstadt",
-            "summary": "Unbekannte hebeln eine Terrassentür auf.",
+            "title": "POL-G: Einbruch (0000001/2026)",
+            "clean_title": "Neuer Einbruch in der Innenstadt",
+            "published_at": "2026-09-18T12:00:00.000Z",
+            "incident_date": "2026-09-18",
+            "incident_time": None,
+            "location_text": "Innenstadt, Gera",
+            "city": "Gera",
+            "bundesland": "Thüringen",
             "categories": ["burglary"],
-            "city": "Innenstadt, Gera",
-            "publishedAt": "2026-09-18T12:00:00.000Z",
-            "incidentDate": "2026-09-18",
-            "incidentTime": None,
-            "incidentTimePrecision": "approximate",
-            "moderator": {"schlagzeile": None},
-            "votesUp": 0,
-            "votesDown": 0,
         },
     )
-    set_city_page(city_body)
+    details["new1"] = {
+        "id": "new1",
+        "latitude": 50.885,
+        "longitude": 12.085,
+        "cardSummary": "Unbekannte hebeln eine Terrassentür auf.",
+    }
 
     await loaded_entry.runtime_data.async_refresh()
     await hass.async_block_till_done()
@@ -105,14 +105,11 @@ async def test_new_report_triggers_event_and_bus(
 async def test_unchanged_feed_fires_nothing(
     hass: HomeAssistant,
     loaded_entry: MockConfigEntry,
-    city_body: dict[str, Any],
-    set_city_page,
 ) -> None:
     """Polling the same reports again must not fire the event."""
     events = []
     hass.bus.async_listen(EVENT_NEW_REPORT, events.append)
 
-    set_city_page(city_body)
     await loaded_entry.runtime_data.async_refresh()
     await hass.async_block_till_done()
 
@@ -123,14 +120,10 @@ async def test_unchanged_feed_fires_nothing(
 async def test_report_leaving_the_feed_removes_its_entity(
     hass: HomeAssistant,
     loaded_entry: MockConfigEntry,
-    city_body: dict[str, Any],
-    set_city_page,
+    search_body: dict[str, Any],
 ) -> None:
     """A report that drops out of the feed loses its map entity."""
-    city_body["feed"]["neu"] = [
-        entry for entry in city_body["feed"]["neu"] if entry["id"] != "aaa1"
-    ]
-    set_city_page(city_body)
+    search_body["reports"] = [entry for entry in search_body["reports"] if entry["id"] != "aaa1"]
 
     await loaded_entry.runtime_data.async_refresh()
     await hass.async_block_till_done()

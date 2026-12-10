@@ -1,0 +1,90 @@
+{
+  "places": [],
+  "reports": [
+    {
+      "id": "aaa2",
+      "title": "POL-XX: Auffahrunfall auf der Bundesstraße",
+      "clean_title": "Auffahrunfall auf der Bundesstraße",
+      "published_at": "2026-09-18T09:00:00.000Z",
+      "incident_date": "2026-09-17",
+      "incident_time": "07:35",
+      "incident_time_precision": "approximate",
+      "location_text": "Musterstraße, Gera",
+      "city": "Gera",
+      "bundesland": "Thüringen",
+      "categories": [
+        "traffic"
+      ],
+      "source_url": "https://www.presseportal.de/blaulicht/pm/0/aaa2"
+    },
+    {
+      "id": "aaa1",
+      "title": "POL-XX: Streit zwischen zwei Männern eskaliert",
+      "clean_title": "Streit zwischen zwei Männern eskaliert",
+      "published_at": "2026-09-18T04:44:35.000Z",
+      "incident_date": "2026-09-17",
+      "incident_time": "07:35",
+      "incident_time_precision": "approximate",
+      "location_text": "Musterstraße, Gera",
+      "city": "Gera",
+      "bundesland": "Thüringen",
+      "categories": [
+        "assault"
+      ],
+      "source_url": "https://www.presseportal.de/blaulicht/pm/0/aaa1"
+    },
+    {
+      "id": "aaa3",
+      "title": "POL-XX: Einbruch in ein Einfamilienhaus",
+      "clean_title": "Einbruch in ein Einfamilienhaus",
+      "published_at": "2026-09-17T18:10:00.000Z",
+      "incident_date": "2026-09-17",
+      "incident_time": "07:35",
+      "incident_time_precision": "approximate",
+      "location_text": "Musterstraße, Gera",
+      "city": "Gera",
+      "bundesland": "Thüringen",
+      "categories": [
+        "burglary"
+      ],
+      "source_url": "https://www.presseportal.de/blaulicht/pm/0/aaa3"
+    },
+    {
+      "id": "aaa4",
+      "title": "POL-XX: Unfall auf der Stadtautobahn",
+      "clean_title": "Unfall auf der Stadtautobahn",
+      "published_at": "2026-09-17T12:00:00.000Z",
+      "incident_date": "2026-09-17",
+      "incident_time": "07:35",
+      "incident_time_precision": "approximate",
+      "location_text": "Stadtautobahn, Berlin",
+      "city": "Berlin",
+      "bundesland": "Berlin",
+      "categories": [
+        "traffic"
+      ],
+      "source_url": "https://www.presseportal.de/blaulicht/pm/0/aaa4"
+    },
+    {
+      "id": "ungeocoded",
+      "title": "POL-XX: Meldung ohne Koordinaten",
+      "clean_title": "Meldung ohne Koordinaten",
+      "published_at": "2026-09-18T10:00:00.000Z",
+      "incident_date": "2026-09-17",
+      "incident_time": "07:35",
+      "incident_time_precision": "approximate",
+      "location_text": "Musterstraße, Gera",
+      "city": "Gera",
+      "bundesland": "Thüringen",
+      "categories": [
+        "other"
+      ],
+      "source_url": "https://www.presseportal.de/blaulicht/pm/0/ungeocoded"
+    }
+  ],
+  "reportTotal": 1213,
+  "degraded": null,
+  "query": "Gera",
+  "destination": "/gera",
+  "understood": "place"
+}

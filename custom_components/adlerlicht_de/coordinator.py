@@ -7,11 +7,12 @@ from datetime import UTC, datetime
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util.location import distance
 
-from .api import AdlerlichtClient, AdlerlichtError, Report
+from .api import AdlerlichtBlocked, AdlerlichtClient, AdlerlichtError, Report
 from .const import (
     ATTR_CITY,
     ATTR_ENTRY_ID,
@@ -26,6 +27,7 @@ from .const import (
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
     EVENT_NEW_REPORT,
+    ISSUE_SITE_BLOCKED,
 )
 from .report import report_as_dict
 
@@ -100,11 +102,16 @@ class AdlerlichtCoordinator(DataUpdateCoordinator[dict[str, Report]]):
         return True
 
     async def _async_update_data(self) -> dict[str, Report]:
-        """Fetch the city page and return the reports to expose."""
+        """Fetch the city's reports and return the ones to expose."""
         try:
-            reports = await self._client.async_get_reports(self._city_path)
+            reports = await self._client.async_get_reports(self.city, self._city_path)
+        except AdlerlichtBlocked as err:
+            self._async_raise_blocked_issue()
+            raise UpdateFailed(str(err)) from err
         except AdlerlichtError as err:
             raise UpdateFailed(str(err)) from err
+
+        ir.async_delete_issue(self.hass, DOMAIN, ISSUE_SITE_BLOCKED)
 
         selected = [report for report in reports if self._keep(report)]
         selected.sort(key=_published_at, reverse=True)
@@ -112,6 +119,24 @@ class AdlerlichtCoordinator(DataUpdateCoordinator[dict[str, Report]]):
 
         self._async_track_new(current)
         return current
+
+    @callback
+    def _async_raise_blocked_issue(self) -> None:
+        """Tell the user that adlerlicht.de is refusing automated requests.
+
+        A single issue covers every configured city, as they share the cause.
+        It is removed again by the first update that succeeds.
+        """
+        ir.async_create_issue(
+            self.hass,
+            DOMAIN,
+            ISSUE_SITE_BLOCKED,
+            is_fixable=False,
+            is_persistent=False,
+            severity=ir.IssueSeverity.ERROR,
+            translation_key=ISSUE_SITE_BLOCKED,
+            learn_more_url="https://github.com/cyberjunky/home-assistant-adlerlicht_de/issues",
+        )
 
     @callback
     def _async_track_new(self, current: dict[str, Report]) -> None:

@@ -1,0 +1,37 @@
+{
+  "aaa2": {
+    "id": "aaa2",
+    "latitude": 50.89,
+    "longitude": 12.09,
+    "cardSummary": "Zusammenfassung der Meldung.",
+    "geoPrecision": "street"
+  },
+  "aaa1": {
+    "id": "aaa1",
+    "latitude": 50.88,
+    "longitude": 12.08,
+    "cardSummary": "Zusammenfassung der Meldung.",
+    "geoPrecision": "street"
+  },
+  "aaa3": {
+    "id": "aaa3",
+    "latitude": 50.9,
+    "longitude": 12.1,
+    "cardSummary": "Zusammenfassung der Meldung.",
+    "geoPrecision": "street"
+  },
+  "aaa4": {
+    "id": "aaa4",
+    "latitude": 52.52,
+    "longitude": 13.405,
+    "cardSummary": "Zusammenfassung der Meldung.",
+    "geoPrecision": "street"
+  },
+  "ungeocoded": {
+    "id": "ungeocoded",
+    "latitude": null,
+    "longitude": null,
+    "cardSummary": "Zusammenfassung der Meldung.",
+    "geoPrecision": null
+  }
+}

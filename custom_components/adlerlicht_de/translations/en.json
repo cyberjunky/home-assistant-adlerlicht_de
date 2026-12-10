@@ -18,7 +18,8 @@
     },
     "error": {
       "cannot_connect": "Failed to connect to adlerlicht.de",
-      "no_city_found": "No match. The name has to start the way the city does, so “Kissingen” will not find “Bad Kissingen”. Use at least two characters."
+      "no_city_found": "No match. The name has to start the way the city does, so “Kissingen” will not find “Bad Kissingen”. Use at least two characters.",
+      "blocked": "adlerlicht.de is refusing automated requests at the moment (bot protection). Try again later."
     },
     "abort": {
       "already_configured": "This city is already configured"
@@ -36,7 +37,7 @@
         "data_description": {
           "categories": "Only show reports in these categories. Leave empty for all categories.",
           "radius": "Only show reports within this distance of your home location. Use 0 for no limit.",
-          "max_reports": "How many of the most recent reports to show on the map."
+          "max_reports": "How many of the most recent reports to show on the map (at most 20)."
         }
       }
     }
@@ -57,6 +58,12 @@
       "new_report": {
         "name": "New report"
       }
+    }
+  },
+  "issues": {
+    "site_blocked": {
+      "title": "adlerlicht.de bot protection is rejecting requests",
+      "description": "adlerlicht.de currently answers the integration's requests with a Cloudflare bot check instead of police reports, so no reports can be fetched for now. The check applies to automated requests in general.\n\nThe integration keeps retrying, and this message disappears on its own once requests get through again."
     }
   }
 }

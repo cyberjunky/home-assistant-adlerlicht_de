@@ -18,7 +18,8 @@
     },
     "error": {
       "cannot_connect": "Verbinding met adlerlicht.de mislukt",
-      "no_city_found": "Geen resultaat. De naam moet beginnen zoals de plaats begint, dus “Kissingen” vindt “Bad Kissingen” niet. Gebruik minstens twee tekens."
+      "no_city_found": "Geen resultaat. De naam moet beginnen zoals de plaats begint, dus “Kissingen” vindt “Bad Kissingen” niet. Gebruik minstens twee tekens.",
+      "blocked": "adlerlicht.de weigert op dit moment geautomatiseerde verzoeken (botbescherming). Probeer het later opnieuw."
     },
     "abort": {
       "already_configured": "Deze plaats is al geconfigureerd"
@@ -36,7 +37,7 @@
         "data_description": {
           "categories": "Toon alleen meldingen in deze categorieën. Laat leeg voor alle categorieën.",
           "radius": "Toon alleen meldingen binnen deze afstand van je thuislocatie. 0 betekent geen limiet.",
-          "max_reports": "Hoeveel van de nieuwste meldingen op de kaart worden getoond."
+          "max_reports": "Hoeveel van de meest recente meldingen op de kaart worden getoond (maximaal 20)."
         }
       }
     }
@@ -57,6 +58,12 @@
       "new_report": {
         "name": "Nieuwe melding"
       }
+    }
+  },
+  "issues": {
+    "site_blocked": {
+      "title": "Botbescherming van adlerlicht.de weigert verzoeken",
+      "description": "adlerlicht.de beantwoordt de verzoeken van de integratie op dit moment met een Cloudflare-botcontrole in plaats van politiemeldingen, dus er kunnen voorlopig geen meldingen worden opgehaald. De controle geldt voor geautomatiseerde verzoeken in het algemeen.\n\nDe integratie blijft het proberen en deze melding verdwijnt vanzelf zodra verzoeken weer doorkomen."
     }
   }
 }

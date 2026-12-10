@@ -25,8 +25,8 @@ Every report the site has geocoded becomes a marker on your Home Assistant map, 
 - **Multiple cities**: add the integration once per city you want to follow
 
 > [!NOTE]
-> adlerlicht.de has no public API. This integration reads the same data the city pages
-> themselves render, and polls **once every 15 minutes** to stay a considerate guest.
+> adlerlicht.de has no public API. This integration reads the same JSON the site's own
+> search uses, and polls **once every 30 minutes** to stay a considerate guest.
 > Only cities that have their own page on adlerlicht.de can be followed.
 
 ## Entities
@@ -122,7 +122,7 @@ Open **Settings → Devices & Services → Adlerlicht → Configure**:
 |--------|---------|-------------|
 | **Categories** | All | Only keep reports in these categories |
 | **Radius around home** | 0 (no limit) | Only keep reports within this many kilometres of your home location |
-| **Maximum number of reports** | 20 | How many of the newest reports to expose as entities (1-80) |
+| **Maximum number of reports** | 20 | How many of the newest reports to expose as entities (1-20) |
 
 > [!NOTE]
 > The radius is measured from the home location in your Home Assistant settings.
@@ -286,6 +286,13 @@ page.
 The integration only creates entities for reports adlerlicht.de has geocoded. Reports
 without coordinates cannot be placed on a map and are skipped. If your filters are strict
 (a small radius combined with a few categories) it is normal to end up with nothing.
+
+### Repair: "adlerlicht.de bot protection is rejecting requests"
+
+adlerlicht.de uses Cloudflare bot protection, which can answer automated requests in general
+with a challenge instead of data. When that happens, no reports can be fetched and a repair
+issue appears under **Settings → System → Repairs**. The integration keeps retrying, and the
+issue disappears on its own once requests get through again.
 
 ### Notifications fire for old reports after a restart
 

@@ -22,7 +22,7 @@ from homeassistant.helpers.selector import (
     SelectSelectorMode,
 )
 
-from .api import AdlerlichtClient, AdlerlichtError, Place
+from .api import AdlerlichtBlocked, AdlerlichtClient, AdlerlichtError, Place
 from .const import (
     CATEGORY_LABELS,
     CONF_BUNDESLAND,
@@ -34,6 +34,7 @@ from .const import (
     DEFAULT_MAX_REPORTS,
     DEFAULT_RADIUS_KM,
     DOMAIN,
+    MAX_REPORTS_LIMIT,
 )
 from .coordinator import AdlerlichtConfigEntry
 
@@ -59,7 +60,7 @@ _OPTIONS_SCHEMA_FIELDS = {
         )
     ),
     vol.Optional(CONF_MAX_REPORTS): NumberSelector(
-        NumberSelectorConfig(min=1, max=80, step=1, mode=NumberSelectorMode.BOX)
+        NumberSelectorConfig(min=1, max=MAX_REPORTS_LIMIT, step=1, mode=NumberSelectorMode.BOX)
     ),
 }
 
@@ -81,6 +82,8 @@ class AdlerlichtConfigFlow(ConfigFlow, domain=DOMAIN):
             client = AdlerlichtClient(async_get_clientsession(self.hass))
             try:
                 places = await client.async_suggest_cities(user_input[CONF_QUERY])
+            except AdlerlichtBlocked:
+                errors["base"] = "blocked"
             except AdlerlichtError:
                 errors["base"] = "cannot_connect"
             else:

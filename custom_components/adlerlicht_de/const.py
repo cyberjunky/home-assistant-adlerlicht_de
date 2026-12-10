@@ -16,9 +16,16 @@ CONF_CATEGORIES: Final = "categories"
 CONF_RADIUS: Final = "radius"
 CONF_MAX_REPORTS: Final = "max_reports"
 
-DEFAULT_SCAN_INTERVAL: Final = timedelta(minutes=15)
+# Polled gently: the site has started shielding itself against automated
+# traffic, and police reports are not urgent to the minute.
+DEFAULT_SCAN_INTERVAL: Final = timedelta(minutes=30)
 DEFAULT_RADIUS_KM: Final = 0.0
 DEFAULT_MAX_REPORTS: Final = 20
+# The site search returns at most this many reports per city.
+MAX_REPORTS_LIMIT: Final = 20
+
+# Repair issue raised while adlerlicht.de answers with a bot challenge.
+ISSUE_SITE_BLOCKED: Final = "site_blocked"
 
 ATTR_CATEGORY: Final = "category"
 ATTR_CATEGORY_KEY: Final = "category_key"

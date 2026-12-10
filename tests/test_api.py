@@ -9,6 +9,7 @@ from unittest.mock import patch
 import pytest
 
 from custom_components.adlerlicht_de.api import (
+    AdlerlichtBlocked,
     AdlerlichtClient,
     AdlerlichtError,
     UnknownCity,
@@ -106,15 +107,18 @@ async def test_a_single_character_is_not_retried(asked, hass) -> None:
 
 
 async def test_reports_are_joined_with_their_coordinates(mock_get, hass) -> None:
-    """Feed entries are returned with the coordinates of their map point."""
+    """Search results are returned with the coordinates of their detail."""
     client = AdlerlichtClient(None)
 
-    reports = await client.async_get_reports("/gera")
+    reports = await client.async_get_reports("Gera", "/gera")
 
     by_id = {report.report_id: report for report in reports}
     assert by_id["aaa1"].latitude == 50.88
     assert by_id["aaa1"].longitude == 12.08
     assert by_id["aaa1"].category == "assault"
+    assert by_id["aaa1"].title == "Streit zwischen zwei Männern eskaliert"
+    assert by_id["aaa1"].summary == "Zusammenfassung der Meldung."
+    assert by_id["aaa1"].location_text == "Musterstraße, Gera"
     assert by_id["aaa1"].url == "https://adlerlicht.de/fall/aaa1"
     assert by_id["aaa2"].published_at is not None
 
@@ -123,28 +127,105 @@ async def test_reports_without_coordinates_are_skipped(mock_get, hass) -> None:
     """A report the site could not geocode cannot be shown on a map."""
     client = AdlerlichtClient(None)
 
-    reports = await client.async_get_reports("/gera")
+    reports = await client.async_get_reports("Gera", "/gera")
 
     assert "ungeocoded" not in {report.report_id for report in reports}
     assert len(reports) == 4
 
 
-async def test_unknown_city_raises(mock_get, hass) -> None:
-    """A city without a page raises a dedicated error."""
+async def test_a_report_without_detail_is_skipped(mock_get, details, hass) -> None:
+    """A report whose detail is gone has no coordinates either."""
+    del details["aaa1"]
     client = AdlerlichtClient(None)
 
-    with pytest.raises(UnknownCity):
-        await client.async_get_reports("/nonexistent")
+    reports = await client.async_get_reports("Gera", "/gera")
+
+    assert "aaa1" not in {report.report_id for report in reports}
 
 
-async def test_unreadable_payload_raises(hass) -> None:
-    """A page without the expected structure is reported as an error."""
+async def test_details_are_fetched_once_per_report(mock_get, search_body, hass) -> None:
+    """After the first update only new reports cost a detail request."""
+    client = AdlerlichtClient(None)
+    await client.async_get_reports("Gera", "/gera")
+    search_body["reports"].insert(0, {**search_body["reports"][0], "id": "aaa1-copy"})
+    mock_get["requested"].clear()
+
+    await client.async_get_reports("Gera", "/gera")
+
+    assert mock_get["requested"] == ["/api/search", "/api/crimes/aaa1-copy"]
+
+
+async def test_a_search_resolved_to_another_place_raises(mock_get, search_body, hass) -> None:
+    """Results for a different page or a full-text match must not be shown."""
+    search_body["destination"] = "/schwaebisch-hall/gerabronn"
+    client = AdlerlichtClient(None)
+
+    with pytest.raises(AdlerlichtError, match="resolved to"):
+        await client.async_get_reports("Gera", "/gera")
+
+
+async def test_unreadable_search_raises(hass) -> None:
+    """A search answer without the expected structure is reported as an error."""
     client = AdlerlichtClient(None)
 
     async def _get(path: str, **kwargs: object) -> str:
-        return '1:"$Sreact.fragment"\n'
+        return "<html>"
 
     client._get = _get
 
     with pytest.raises(AdlerlichtError):
-        await client.async_get_reports("/gera")
+        await client.async_get_reports("Gera", "/gera")
+
+
+class _Response:
+    """A minimal stand-in for an aiohttp response."""
+
+    def __init__(self, status: int, headers: dict[str, str], body: str = "") -> None:
+        self.status = status
+        self.headers = headers
+        self._body = body
+
+    async def __aenter__(self) -> _Response:
+        return self
+
+    async def __aexit__(self, *args: object) -> None:
+        return None
+
+    def raise_for_status(self) -> None:
+        return None
+
+    async def text(self) -> str:
+        return self._body
+
+
+class _Session:
+    """A session that answers every request with one response."""
+
+    def __init__(self, response: _Response) -> None:
+        self._response = response
+
+    def get(self, url: str, **kwargs: Any) -> _Response:
+        return self._response
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        _Response(403, {"cf-mitigated": "challenge", "Content-Type": "text/html"}),
+        _Response(403, {"Content-Type": "text/html; charset=UTF-8"}),
+    ],
+)
+async def test_a_bot_challenge_raises_blocked(response, hass) -> None:
+    """A Cloudflare challenge is told apart from an ordinary failure."""
+    client = AdlerlichtClient(_Session(response))
+
+    with pytest.raises(AdlerlichtBlocked):
+        await client.async_get_reports("Gera", "/gera")
+
+
+async def test_a_missing_path_raises_unknown(hass) -> None:
+    """A 404 is reported as a missing path, not as a block."""
+    client = AdlerlichtClient(_Session(_Response(404, {"Content-Type": "application/json"})))
+
+    with pytest.raises(UnknownCity):
+        await client.async_suggest_cities("Gera")

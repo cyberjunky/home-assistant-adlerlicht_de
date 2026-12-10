@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 from unittest.mock import patch
@@ -24,37 +23,22 @@ from custom_components.adlerlicht_de.const import (
 FIXTURES = Path(__file__).parent / "fixtures"
 
 
-def render_city_page(body: dict[str, Any]) -> str:
-    """Return ``body`` wrapped the way a city page embeds it.
-
-    The real page is a React Server Component stream: numbered rows, one of
-    which carries the page data as JSON. The client only looks for the keys it
-    needs, so the surrounding rows are reproduced only roughly.
-    """
-    return (
-        '1:"$Sreact.fragment"\n'
-        '2:I[33750,["/_next/static/chunks/45de945f3784fcac.js"],"LanguageProvider"]\n'
-        f'3:["$","div",null,{{"children":{json.dumps(body, ensure_ascii=False)}}}]\n'
-        "4:null\n"
-    )
-
-
 @pytest.fixture(autouse=True)
 def auto_enable_custom_integrations(enable_custom_integrations):
     """Enable loading of the custom integration in every test."""
     return
 
 
-@pytest.fixture(name="city_body")
-def city_body_fixture() -> dict[str, Any]:
-    """Return the data a city page embeds, as a mutable dictionary."""
-    return json.loads((FIXTURES / "city_page.json").read_text(encoding="utf-8"))
+@pytest.fixture(name="search_body")
+def search_body_fixture() -> dict[str, Any]:
+    """Return what the site search answers for Gera, as a mutable dictionary."""
+    return json.loads((FIXTURES / "search.json").read_text(encoding="utf-8"))
 
 
-@pytest.fixture(name="city_payload")
-def city_payload_fixture(city_body: dict[str, Any]) -> str:
-    """Return a stub of the payload served for a city page."""
-    return render_city_page(city_body)
+@pytest.fixture(name="details")
+def details_fixture() -> dict[str, dict[str, Any]]:
+    """Return the report details by id, as a mutable dictionary."""
+    return json.loads((FIXTURES / "crimes.json").read_text(encoding="utf-8"))
 
 
 @pytest.fixture(name="suggest_payload")
@@ -94,27 +78,32 @@ def config_entry_fixture() -> MockConfigEntry:
 
 
 @pytest.fixture(name="mock_get")
-def mock_get_fixture(city_payload: str, suggest_payload: str):
-    """Patch the client transport so the tests never reach the network."""
+def mock_get_fixture(
+    search_body: dict[str, Any], details: dict[str, dict[str, Any]], suggest_payload: str
+):
+    """Patch the client transport so the tests never reach the network.
+
+    The search and detail responses are rendered from ``search_body`` and
+    ``details`` on every request, so a test changes what the site serves
+    next by changing those. The returned dictionary holds fixed responses by
+    path and records every path requested under ``"requested"``.
+    """
     from custom_components.adlerlicht_de.api import UnknownCity
 
-    responses = {"/api/location/suggest": suggest_payload, "/gera": city_payload}
+    responses: dict[str, Any] = {"/api/location/suggest": suggest_payload, "requested": []}
 
     async def _get(self, path: str, **kwargs: Any) -> str:
-        try:
+        responses["requested"].append(path)
+        if path in responses:
             return responses[path]
-        except KeyError:
-            raise UnknownCity(f"{path} does not exist") from None
+        if path == "/api/search":
+            if kwargs["params"]["q"] != "Gera":
+                return json.dumps({**search_body, "reports": [], "destination": None})
+            return json.dumps(search_body, ensure_ascii=False)
+        report_id = path.removeprefix("/api/crimes/")
+        if report_id in details:
+            return json.dumps(details[report_id], ensure_ascii=False)
+        raise UnknownCity(f"{path} does not exist")
 
     with patch("custom_components.adlerlicht_de.api.AdlerlichtClient._get", new=_get):
         yield responses
-
-
-@pytest.fixture(name="set_city_page")
-def set_city_page_fixture(mock_get: dict[str, str]) -> Callable[[dict[str, Any]], None]:
-    """Return a callback that replaces what the city page serves next."""
-
-    def _set(body: dict[str, Any]) -> None:
-        mock_get["/gera"] = render_city_page(body)
-
-    return _set

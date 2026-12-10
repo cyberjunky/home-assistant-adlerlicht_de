@@ -18,7 +18,8 @@
     },
     "error": {
       "cannot_connect": "Verbindung zu adlerlicht.de fehlgeschlagen",
-      "no_city_found": "Kein Treffer. Der Name muss so beginnen wie der Ort, „Kissingen“ findet also nicht „Bad Kissingen“. Mindestens zwei Zeichen eingeben."
+      "no_city_found": "Kein Treffer. Der Name muss so beginnen wie der Ort, „Kissingen“ findet also nicht „Bad Kissingen“. Mindestens zwei Zeichen eingeben.",
+      "blocked": "adlerlicht.de lehnt automatische Anfragen derzeit ab (Bot-Schutz). Versuche es später erneut."
     },
     "abort": {
       "already_configured": "Dieser Ort ist bereits eingerichtet"
@@ -36,7 +37,7 @@
         "data_description": {
           "categories": "Nur Meldungen dieser Kategorien anzeigen. Leer lassen für alle Kategorien.",
           "radius": "Nur Meldungen innerhalb dieser Entfernung vom Wohnort anzeigen. 0 bedeutet keine Begrenzung.",
-          "max_reports": "Wie viele der neuesten Meldungen auf der Karte angezeigt werden."
+          "max_reports": "Wie viele der neuesten Meldungen auf der Karte angezeigt werden (höchstens 20)."
         }
       }
     }
@@ -57,6 +58,12 @@
       "new_report": {
         "name": "Neue Meldung"
       }
+    }
+  },
+  "issues": {
+    "site_blocked": {
+      "title": "Bot-Schutz von adlerlicht.de lehnt Anfragen ab",
+      "description": "adlerlicht.de beantwortet die Anfragen der Integration derzeit mit einer Cloudflare-Bot-Prüfung statt mit Polizeimeldungen, daher können vorerst keine Meldungen abgerufen werden. Die Prüfung gilt allgemein für automatische Anfragen.\n\nDie Integration versucht es weiter, und diese Meldung verschwindet von selbst, sobald Anfragen wieder durchkommen."
     }
   }
 }
