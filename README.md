@@ -39,7 +39,7 @@ Each configured city becomes a device with these entities, where `<city>` is the
 | `sensor.<city>_latest_report` | Timestamp | Publication time of the newest report |
 | `sensor.<city>_latest_category` | Enum | Category of the newest report, in German |
 | `event.<city>_new_report` | Event | Triggers on every newly published report |
-| `geo_location.<report title>` | Geolocation | Distance from home, one entity per report |
+| `geo_location.<city>_<report title>` | Geolocation | Distance from home, one entity per report; removed again when the report leaves the feed |
 
 ### Report Attributes
 
