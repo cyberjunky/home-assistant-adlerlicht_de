@@ -112,6 +112,8 @@ class AdlerlichtSensor(AdlerlichtEntity, SensorEntity):
     """A sensor summarising the reports of one city."""
 
     entity_description: AdlerlichtSensorDescription
+    # Every current report with its summary: too large for the recorder
+    _unrecorded_attributes = frozenset({ATTR_REPORTS})
 
     def __init__(
         self,

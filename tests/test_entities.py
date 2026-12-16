@@ -29,6 +29,8 @@ async def test_report_count_sensor(hass: HomeAssistant, loaded_entry: MockConfig
     assert state is not None
     assert state.state == "4"
     assert len(state.attributes["reports"]) == 4
+    # Live for cards and templates, but too large for the recorder
+    assert "reports" in state.state_info["unrecorded_attributes"]
     assert state.attributes["Verkehr"] == 2
     assert state.attributes["Einbruch"] == 1
 
